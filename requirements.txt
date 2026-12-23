@@ -1,0 +1,8 @@
+# このプロジェクトで使う外部ライブラリの一覧
+# インストール方法: pip install -r requirements.txt
+
+gspread==6.2.1          # Google スプレッドシートを操作する（send_to_sheets.py で使用）
+matplotlib==3.11.2      # グラフを描く（score_graphs.py で使用）
+openai==3.76.0          # ChatGPT の API を使う（chatgpt_chat.py で使用）
+python-dotenv==1.2.4    # .env ファイルから設定を読み込む（chatgpt_chat.py・send_to_sheets.py で使用）
+requests==2.34.2        # Web API と通信する（weather_api.py で使用）

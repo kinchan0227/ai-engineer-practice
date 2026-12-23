@@ -12,3 +12,6 @@ __pycache__/
 
 # Google サービスアカウントの鍵（絶対にアップロードしない）
 service_account.json
+
+# upload_to_drive.py が実行のたびに作る練習用ファイル
+drive_practice.txt

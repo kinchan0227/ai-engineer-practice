@@ -2,6 +2,7 @@
 # インストール方法: pip install -r requirements.txt
 
 google-api-python-client==2.204.1  # Google カレンダー・ドライブを操作する（send_to_calendar.py・upload_to_drive.py で使用）
+google-auth-oauthlib==1.6.0       # Google に OAuth でログインする（upload_to_drive.py で使用）
 gspread==6.2.1          # Google スプレッドシートを操作する（send_to_sheets.py で使用）
 matplotlib==3.11.2      # グラフを描く（score_graphs.py で使用）
 openai==3.76.0          # ChatGPT の API を使う（chatgpt_chat.py で使用）

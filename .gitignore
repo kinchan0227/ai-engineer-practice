@@ -15,3 +15,7 @@ service_account.json
 
 # upload_to_drive.py が実行のたびに作る練習用ファイル
 drive_practice.txt
+
+# OAuth の秘密情報（絶対にアップロードしない）
+client_secret.json
+token.json

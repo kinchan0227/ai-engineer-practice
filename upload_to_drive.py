@@ -12,11 +12,13 @@ OAuth は「あなた本人として」ログインする方式なので、あ�
        client_secret.json という名前でこのフォルダに置く
 
 使い方:
-    .venv/bin/python upload_to_drive.py
+    .venv/bin/python upload_to_drive.py                         # 練習用のテキストファイルを作って送る
+    .venv/bin/python upload_to_drive.py graphs/pie_chart.png    # 指定したファイルを送る
     初回だけブラウザが開くので、自分のアカウントでログインして「許可」を押す。
     2回目からは token.json を使うので、ブラウザは開かない。
 """
 
+import mimetypes
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -60,8 +62,10 @@ def make_practice_file():
     return PRACTICE_FILE
 
 
-def login():
+def login(scopes=SCOPES, token_file=TOKEN_FILE):
     """OAuth でログインして、認証情報（通行証）を返す。
+
+    scopes（許可の範囲）と token_file（通行証の保存先）は、ほかのプログラムから変えられる。
 
     1. token.json があれば、それを使う（ブラウザは開かない）
     2. 期限切れなら、自動で更新する
@@ -69,8 +73,8 @@ def login():
     """
     credentials = None
 
-    if TOKEN_FILE.exists():
-        credentials = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    if token_file.exists():
+        credentials = Credentials.from_authorized_user_file(str(token_file), scopes)
 
     if credentials and credentials.valid:
         return credentials  # そのまま使える
@@ -82,7 +86,7 @@ def login():
             credentials = None  # 更新できなければ、ログインからやり直す
 
     if not credentials or not credentials.valid:
-        flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET_FILE), SCOPES)
+        flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET_FILE), scopes)
         print("ブラウザでログイン画面を開きます。自分のアカウントでログインして「許可」を押してください。")
         credentials = flow.run_local_server(
             port=0,  # 空いている番号を自動で使う
@@ -92,16 +96,18 @@ def login():
         )
 
     # 次回からログインしなくて済むように、通行証を保存する（自分だけが読める設定にする）
-    TOKEN_FILE.write_text(credentials.to_json(), encoding="utf-8")
-    TOKEN_FILE.chmod(0o600)
+    token_file.write_text(credentials.to_json(), encoding="utf-8")
+    token_file.chmod(0o600)
     return credentials
 
 
 def upload(service, file_path):
     """ファイルをドライブにアップロードし、ドライブ上のファイル情報を返す。"""
-    upload_name = f"AIエンジニア練習_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    metadata = {"name": upload_name}  # ドライブ上でのファイル名
-    media = MediaFileUpload(str(file_path), mimetype="text/plain")  # 送るファイルの中身
+    metadata = {"name": file_path.name}  # ドライブ上でのファイル名（元のファイル名と同じ）
+
+    # ファイルの種類（MIME タイプ）を拡張子から調べる。わからなければ「ただのデータ」として送る
+    mimetype, _ = mimetypes.guess_type(file_path.name)
+    media = MediaFileUpload(str(file_path), mimetype=mimetype or "application/octet-stream")
     return service.files().create(
         body=metadata,
         media_body=media,
@@ -161,6 +167,18 @@ def main():
         print("  client_secret.json という名前でこのフォルダに置いてください。")
         sys.exit(1)
 
+    # 送るファイルを決める（指定されればそのファイル、なければ練習用ファイルを作る）
+    if len(sys.argv) > 1:
+        file_path = Path(sys.argv[1])
+        if not file_path.is_file():
+            print(f"⚠ ファイルが見つかりません: {file_path}")
+            print("  【直し方】ファイル名と場所が正しいか確認してください。")
+            sys.exit(1)
+    else:
+        file_path = make_practice_file()
+        print(f"練習用ファイルを作りました: {file_path.name}")
+    print(f"送るファイル: {file_path}")
+
     try:
         credentials = login()
     except TransportError:
@@ -171,8 +189,6 @@ def main():
         explain_login_error(error)
         sys.exit(1)
 
-    file_path = make_practice_file()
-    print(f"練習用ファイルを作りました: {file_path.name}")
     print("Google ドライブにアップロードします…")
 
     try:

@@ -19,3 +19,12 @@ drive_practice.txt
 # OAuth の秘密情報（絶対にアップロードしない）
 client_secret.json
 token.json
+
+# Google Meet 用の通行証（絶対にアップロードしない）
+token_meet.json
+
+# Gmail 用の通行証（絶対にアップロードしない）
+token_gmail.json
+
+# YouTube 用の通行証（絶対にアップロードしない）
+token_youtube.json

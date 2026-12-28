@@ -28,3 +28,6 @@ token_gmail.json
 
 # YouTube 用の通行証（絶対にアップロードしない）
 token_youtube.json
+
+# カレンダー用の通行証（絶対にアップロードしない）
+token_calendar.json

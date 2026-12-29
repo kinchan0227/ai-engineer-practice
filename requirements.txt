@@ -1,6 +1,7 @@
 # このプロジェクトで使う外部ライブラリの一覧
 # インストール方法: pip install -r requirements.txt
 
+beautifulsoup4==4.15.0  # Web ページの中身を読み解く（ec_to_sheets.py で使用）
 google-api-python-client==2.204.1  # Google カレンダー・ドライブを操作する（send_to_calendar.py・upload_to_drive.py で使用）
 google-auth-oauthlib==1.6.0       # Google に OAuth でログインする（upload_to_drive.py で使用）
 gspread==6.2.1          # Google スプレッドシートを操作する（send_to_sheets.py で使用）
